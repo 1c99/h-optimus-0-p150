@@ -1,0 +1,20 @@
+# code/scripts
+
+| script | purpose | device |
+|---|---|---|
+| `fetch_samples.sh` | downloads the NCT-CRC-HE CRC-VAL-HE-7K parquet shards (CC BY 4.0, sha256-checked) that the e2e gate and held-out cases read | no |
+| `make_e2e_subsets.py` | pins the e2e gate and held-out tiles by shard, row and sha256 (`tests/e2e_subsets.json`) | no |
+| `make_sample_refs.py` | writes `samples/<name>.reference.json`, the fp32 CPU CLS of each shipped tile | no |
+| `bench.py` | tiles/s per batch on one p150: trace replay, traced call from host pixels, eager Python call, served `/predict`; p50 / p90 / N, JSON with `--out` | yes |
+| `speed_table.py` | writes the card's throughput rows from `packaging/evidence/p150/wavefive-r7-9700x/speed_table.<profile>.json` | no |
+| `profile_summary.py` | op tables from a device-profiler ops CSV | no |
+| `make_demo.py` | renders the sample tiles and their CLS similarity to `media/`, writes `media/ATTRIBUTION.md` | `--backend tt`: yes |
+| `container_smoke.sh` | serves one serve profile of the built package, runs `server/smoke_test.py --expect-backend tt` against it, always stops the container it served with `tt-model stop`, refuses to start over an existing container of the same name | yes |
+| `export_weights.py` | writes the 224 px state dict the device loads (stand-in or H-optimus-0) as safetensors | no |
+| `make_goldens.py` | per-stage fp32 goldens of the sample tiles that `tests/test_pcc_device.py` compares against | no |
+| `stage_pcc.py` | per-stage PCC of one (profile, sample, mode) case on a device | yes |
+| `freeze_gates.py` | freezes one profile's per-stage gates at its first green run; never changes a threshold | no |
+| `tile_slide.py` | runs the host slide pipeline on one WSI | no |
+| `use_real_weights.py` | the steps to rerun once the gated weights are available | yes |
+
+`source.extra_code` ships `tt_hoptimus` only; these scripts stay in the repository.

@@ -1,0 +1,26 @@
+{
+ "url": "http://127.0.0.1:20102",
+ "info": {
+  "model": "h-optimus-0-p150",
+  "backend": "tt",
+  "profile": "fast",
+  "weights": "standin",
+  "revision": "b145cc1e6c6b30d3251aa8b1f844e6974188a743"
+ },
+ "predict_status": 200,
+ "timing_ms": {
+  "decode": 6.15,
+  "lock_wait": 0.0,
+  "model_call": 46.03,
+  "total": 52.26
+ },
+ "reference": {
+  "weights": "standin",
+  "cls_cosine": 0.999951016383883
+ },
+ "bad_requests": {
+  "not_base64": 400,
+  "wrong_size": 400
+ },
+ "fail": []
+}

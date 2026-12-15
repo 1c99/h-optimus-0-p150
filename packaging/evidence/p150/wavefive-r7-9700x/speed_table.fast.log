@@ -1,0 +1,26 @@
+batch 1 done
+batch 4 done
+batch 8 done
+batch 16 done
+batch 32 done
+batch 64 done
+served_predict  b=1   measured  p50    22.837 ms  p90    23.341 ms      43.8 tiles/s  n=50
+python_call     b=1   measured  p50    19.754 ms  p90    20.039 ms      50.6 tiles/s  n=50
+device_trace    b=1   measured  p50    19.129 ms  p90    19.162 ms      52.3 tiles/s  n=50
+traced_call     b=1   measured  p50    19.627 ms  p90    19.655 ms      51.0 tiles/s  n=50
+python_call     b=4   measured  p50    43.711 ms  p90    45.438 ms      91.5 tiles/s  n=50
+device_trace    b=4   measured  p50    43.924 ms  p90    43.954 ms      91.1 tiles/s  n=50
+traced_call     b=4   measured  p50    44.897 ms  p90    45.102 ms      89.1 tiles/s  n=50
+python_call     b=8   measured  p50    85.664 ms  p90    85.994 ms      93.4 tiles/s  n=50
+device_trace    b=8   measured  p50    83.785 ms  p90    84.429 ms      95.5 tiles/s  n=50
+traced_call     b=8   measured  p50    86.292 ms  p90    87.053 ms      92.7 tiles/s  n=50
+python_call     b=16  measured  p50   160.224 ms  p90   161.062 ms      99.9 tiles/s  n=50
+device_trace    b=16  measured  p50   157.045 ms  p90   157.858 ms     101.9 tiles/s  n=50
+traced_call     b=16  measured  p50   160.769 ms  p90   162.550 ms      99.5 tiles/s  n=50
+python_call     b=32  measured  p50   314.136 ms  p90   315.230 ms     101.9 tiles/s  n=50
+device_trace    b=32  measured  p50   301.707 ms  p90   303.444 ms     106.1 tiles/s  n=50
+traced_call     b=32  measured  p50   311.036 ms  p90   312.538 ms     102.9 tiles/s  n=50
+python_call     b=64  measured  p50   615.235 ms  p90   618.231 ms     104.0 tiles/s  n=50
+device_trace    b=64  measured  p50   584.231 ms  p90   586.646 ms     109.5 tiles/s  n=50
+traced_call     b=64  measured  p50   616.249 ms  p90   617.991 ms     103.9 tiles/s  n=50
+trace {"batch1": {"bitwise_equal_eager": true, "max_abs_diff": 0.0}, "batch4": {"bitwise_equal_eager": true, "max_abs_diff": 0.0}, "batch8": {"bitwise_equal_eager": true, "max_abs_diff": 0.0}, "batch16": {"bitwise_equal_eager": true, "max_abs_diff": 0.0}, "batch32": {"bitwise_equal_eager": true, "max_abs_diff": 0.0}, "batch64": {"bitwise_equal_eager": true, "max_abs_diff": 0.0}}

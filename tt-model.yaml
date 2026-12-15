@@ -1,0 +1,133 @@
+# SPDX-License-Identifier: Apache-2.0
+# tt-model-manager container manifest (schema 5.1), minimal: H-optimus-0 (Bioptimus, ViT-g/14 with 4 registers, a
+# pathology tile encoder) on one Tenstorrent Blackhole p150, served by its own FastAPI app (kind tt-dit-server).
+# The weights are gated; every device number below uses stand-in weights of the same architecture.
+#   python -c "from tt_kernel.container_manifest import load_container_manifest as L; L('tt-model.yaml', check_sources=True)"
+schema: "5.1"
+
+repo: "1c99/h-optimus-0-p150"
+name: "h-optimus-0-p150"
+
+# A pointer, never baked into the image. Gated: the owner must request access at
+# https://huggingface.co/bioptimus/H-optimus-0 before serve can download it.
+weights:
+  repo: "bioptimus/H-optimus-0"
+  revision: "b145cc1e6c6b30d3251aa8b1f844e6974188a743"
+  allow_patterns: ["pytorch_model.bin", "config.json"]
+
+kind: tt-dit-server
+arch: blackhole
+
+source:
+  tt_metal: {repo: "https://github.com/tenstorrent/tt-metal.git", ref: "18b718f8cc9c9f15ecec754e28489d1dc915dd81"}
+  # Schema minimum: the port imports nothing from tt-metal's models/.
+  code:
+    - models/common/lightweightmodule.py
+  extra_code:
+    - root: code
+      paths: [tt_hoptimus]
+  ubuntu: "22.04"
+  python: "3.12"
+
+runtime:
+  app: "tt_hoptimus.server.app:app"
+  mesh_shape_env: TT_MESH_SHAPE
+  packages:
+    - "numpy>=1.24.4,<2"
+    - huggingface_hub
+    - safetensors
+    - "timm==1.0.15"
+    - tiffslide
+
+serve:
+  port: 20000
+  hardware: p150
+  mesh_device: P150
+  env:
+    TT_WEIGHTS_REVISION: "b145cc1e6c6b30d3251aa8b1f844e6974188a743"
+    TT_METAL_VISIBLE_DEVICES: "0"
+    HOPTIMUS_BACKEND: "tt"
+    HOPTIMUS_WEIGHTS_SOURCE: "hoptimus0"
+
+serve_profiles:
+  - name: fast
+    description: "bfloat8_b block matmul weights except fc2 (bf16), matmuls HiFi3, attention HiFi4, LayerNorm HiFi4, fp32 accumulation, bf16 activations"
+    env: {HOPTIMUS_PROFILE: fast}
+  - name: accurate
+    description: "bf16 weights, every matmul, attention and LayerNorm at HiFi4 with fp32 accumulation, bf16 activations"
+    env: {HOPTIMUS_PROFILE: accurate}
+default_profile: accurate
+
+# Run inside the finished image: no device, no weights.
+verify:
+  - "import tt_hoptimus.server.app as a; assert a.app"
+  - "from tt_hoptimus.server.app import parse_mesh_shape as p; assert p('1x1') == (1, 1)"
+  - "import numpy; assert int(numpy.__version__.split('.')[0]) < 2, numpy.__version__"
+  - "import numpy, torch, PIL, safetensors, huggingface_hub, fastapi, uvicorn, pydantic, timm, tiffslide"
+  - "from tt_hoptimus.api import HOptimus; assert HOptimus.DEFAULT_REVISION == 'b145cc1e6c6b30d3251aa8b1f844e6974188a743'"
+  - "from tt_hoptimus.tt.profiles import PROFILES; assert set(PROFILES) == {'fast', 'accurate'}"
+
+card:
+  attribution: >-
+    Derived from [bioptimus/H-optimus-0](https://huggingface.co/bioptimus/H-optimus-0) by Bioptimus, unmodified
+    weights (gated; access must be requested on the Hub). See the original model card for training and evaluation
+    details.
+  description: >-
+    H-optimus-0, a 1.13B-parameter ViT-g/14 with 4 register tokens trained on histology. One 224 x 224 RGB tile at
+    0.5 microns per pixel goes in, normalised with the upstream mean and standard deviation. Out comes the
+    1536-value CLS embedding after the final LayerNorm. A host pipeline cuts whole-slide images into such tiles
+    (Otsu tissue mask, 0.5 mpp grid).
+  intended_use: >-
+    Research on pathology tile representations: embedding tiles for retrieval, clustering, or training linear
+    probes and slide-level aggregators. Not for patient care.
+  quickstart: |
+    Send a shipped CC0 sample tile (cut from openslide-testdata CMU-1.svs) to `/predict` on the server port:
+
+    ```bash
+    curl -sLO https://huggingface.co/1c99/h-optimus-0-p150/resolve/main/code/tt_hoptimus/samples/cmu1_t0.png
+    printf '{"image": "%s"}' "$(base64 < cmu1_t0.png | tr -d '\n')" > req.json
+    curl -s localhost:20000/predict -H 'Content-Type: application/json' -d @req.json
+    ```
+  usage: |
+    `POST /predict` takes one tile as JSON (`image`: base64 of a PNG or JPEG file) and returns
+    `{"model", "backend", "profile", "cls": [1536 values], "cls_norm", "timing_ms": {...}}`. `GET /health` and
+    `GET /info` report the server state. `tt_hoptimus.api.HOptimus.embed_slide` tiles a whole slide on the host and
+    embeds every tile.
+  performance: |
+    Accuracy validation in progress: the p150a outputs are being compared against fp32 reference outputs, using pass criteria fixed before measurement. Results will be published in v0.2.
+
+    ### Speed on a p150
+
+    Measured on one p150a in the WAVEFIVE test PC (AMD Ryzen 7 9700X, 64 GB DDR5, PCIe Gen5 x16, Ubuntu 24.04.5, tt-metal v0.81.0-rc1 `18b718f8`), batch 1 unless stated. Each number is read from the evidence in `packaging/evidence/p150/wavefive-r7-9700x/`; `docs/PERFORMANCE.md` has every row with its N, p90 and evidence file.
+
+    - Encoder, device trace replay, batch 1 (p50, N=50): 19.1 ms (`fast`), 21.6 ms (`accurate`)
+    - Encoder, device trace replay, batch 64 (p50, N=50): 584.2 ms (`fast`), 712.1 ms (`accurate`)
+    - Encoder throughput, device trace replay, batch 64 (batch / p50): 109.5 tiles/s (`fast`), 89.9 tiles/s (`accurate`)
+    - Python `HOptimus.embed_tiles`, eager, batch 1 (p50, N=50): 19.8 ms (`fast`), 22.6 ms (`accurate`)
+    - Served `POST /predict`, client wall (p50, N=50): 22.8 ms (`fast`), 25.3 ms (`accurate`)
+  limitations: |
+    - Research use only. Not a medical device, not for diagnosis, and not for any clinical decision.
+    - Every device number uses stand-in weights of the same architecture (`timm/vit_giant_patch14_reg4_dinov2.lvd142m`), because the H-optimus-0 weights are gated. The real weights have not run on the device. Speed should not depend on the weight values.
+    - Research use only. Embeddings are features for research probes and aggregators, not a diagnosis.
+    - Input is one 224 x 224 RGB tile at 0.5 microns per pixel. Tiles of another size raise `ValueError`.
+    - `POST /predict` takes one tile per request. Batches run through the Python API (`embed_tiles`, `embed_slide`).
+    - The Python class and a bare server run default to `fast`, while the card's default profile is `accurate`. Pass `profile=` or set `HOPTIMUS_PROFILE`.
+    - No task evaluation ran on the device. A probe on stand-in embeddings says nothing about H-optimus-0.
+  licensing: |
+    - Weights: [bioptimus/H-optimus-0](https://huggingface.co/bioptimus/H-optimus-0) at commit `b145cc1e6c6b30d3251aa8b1f844e6974188a743`, Apache-2.0 plus the gate terms, downloaded at serve time, not redistributed here.
+    - Upstream code: none vendored; timm 1.0.15 (Apache-2.0) is a dependency.
+    - Port and serving code (`code/`): Apache-2.0; the TTNN encoder is adapted from the RAD-DINO port, attributed per file.
+    - tt-metal: v0.81.0-rc1 (`18b718f8cc9c9f15ecec754e28489d1dc915dd81`), Apache-2.0, unmodified.
+    - Samples: `code/tt_hoptimus/samples/cmu1_t{0,1,2}.png`, tiles cut from openslide-testdata CMU-1.svs, CC0-1.0.
+    - Media: none shipped.
+  related: |
+    - [1c99/rad-dino-p150](https://huggingface.co/1c99/rad-dino-p150): RAD-DINO chest X-ray image encoder on the p150.
+    - [1c99/medsam-p150](https://huggingface.co/1c99/medsam-p150): MedSAM box-prompted medical image segmentation on the p150.
+    - [1c99/totalsegmentator-p150](https://huggingface.co/1c99/totalsegmentator-p150): TotalSegmentator CT and MR segmentation on the p150.
+    - [1c99/medgemma-4b-p150](https://huggingface.co/1c99/medgemma-4b-p150): MedGemma 4B medical image-text model on the p150.
+    - [1c99/flexray-p150](https://huggingface.co/1c99/flexray-p150): FleXray anatomy segmentation in 2D X-ray radiographs on the p150.
+  license:
+    id: apache-2.0
+  pipeline_tag: "image-feature-extraction"
+  base_model:
+    - "bioptimus/H-optimus-0"

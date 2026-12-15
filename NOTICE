@@ -1,0 +1,48 @@
+h-optimus-0-p150
+Copyright 2026 1c99
+
+The port and serving code in this repository is licensed under the Apache License, Version 2.0 (see LICENSE).
+It is unofficial and is not affiliated with or endorsed by Tenstorrent, Bioptimus or Hugging Face.
+
+Research use only. Not a medical device. Not for diagnosis or treatment.
+
+Model weights (not included in this repository)
+  bioptimus/H-optimus-0, commit b145cc1e6c6b30d3251aa8b1f844e6974188a743
+  https://huggingface.co/bioptimus/H-optimus-0
+  Apache-2.0, per the model card of that repository, and gated: you must request access on the model page and
+  accept its access conditions. Quoted verbatim from the extra_gated_prompt of the model card at that commit,
+  retrieved from the Hugging Face API on 2026-12-14; the live model page carried the same wording that day:
+
+    - This model and associated code are released under the Apache-2.0 license.
+    - This model is provided “as-is” without warranties of any kind, express or implied. This model has not been
+      reviewed, certified, or approved by any regulatory body, including but not limited to the FDA (U.S.), EMA
+      (Europe), MHRA (UK), or other medical device authorities. Any application of this model in healthcare or
+      biomedical settings must comply with relevant regulatory requirements and undergo independent validation.
+      Users assume full responsibility for how they use this model and any resulting consequences. The authors,
+      contributors, and distributors disclaim any liability for damages, direct or indirect, resulting from model
+      use. Users are responsible for ensuring compliance with data protection regulations (e.g., GDPR, HIPAA) when
+      using it in research that involves patient data.
+
+  The access request form on the model page asks for your full name, type of affiliation, current affiliation,
+  institutional email and main use case (same date and source).
+
+  The weights are downloaded from that repository at run time with your own Hugging Face token and are not
+  redistributed here.
+
+  Stand-in weights: every device number in this repository was measured with
+  timm/vit_giant_patch14_reg4_dinov2.lvd142m, commit 6994d74074a8f74e220de3f403dc49dd5d8ae704 (Meta DINOv2, the same
+  architecture), Apache-2.0, downloaded at run time and not redistributed here.
+
+Third-party code used or followed
+  tt-metal / TTNN v0.81.0-rc1 (18b718f8cc9c9f15ecec754e28489d1dc915dd81), Tenstorrent, Apache-2.0, unmodified.
+  tt-metal models/experimental/depth_anything_v2/tt/model_def.py (structure of the device block), Apache-2.0.
+  timm 1.0.15 (the fp32 CPU reference), Apache-2.0, a dependency.
+  The TTNN encoder is adapted from the RAD-DINO p150 port (Apache-2.0), attributed per file.
+
+Data
+  code/tt_hoptimus/samples/cmu1_t0.png, cmu1_t1.png and cmu1_t2.png are 224 x 224 tiles cut from the
+  openslide-testdata whole-slide image Aperio/CMU-1.svs (https://openslide.cs.cmu.edu/download/openslide-testdata/),
+  CC0-1.0. Sources and checksums: code/tt_hoptimus/samples/README.md.
+  The gate and held-out evaluation tiles are from NCT-CRC-HE CRC-VAL-HE-7K (Kather, Halama and Marx 2018,
+  doi:10.5281/zenodo.1214456), CC BY 4.0. They are not redistributed here.
+  The repository holds no patient data beyond these public, de-identified sample tiles.
