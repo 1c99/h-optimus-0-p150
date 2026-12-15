@@ -1,0 +1,13 @@
+.xx.xx                                                                   [100%]
+=============================== warnings summary ===============================
+code/tt_hoptimus/tests/test_e2e_device.py::test_split[fast-sample]
+  ~/tt-metal/python_env/lib/python3.12/site-packages/torch/jit/_script.py:1640: DeprecationWarning: `torch.jit.interface` is deprecated. Please use `torch.compile` instead.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+XFAIL code/tt_hoptimus/tests/test_e2e_device.py::test_split[fast-gate] - target not met (never frozen, threshold unchanged): ['gate.patch_cosine_mean = 0.996838 vs min 0.9995']
+XFAIL code/tt_hoptimus/tests/test_e2e_device.py::test_split[fast-heldout] - target not met (never frozen, threshold unchanged): ['heldout.patch_cosine_mean = 0.997277 vs min 0.9995']
+XFAIL code/tt_hoptimus/tests/test_e2e_device.py::test_split[accurate-gate] - target not met (never frozen, threshold unchanged): ['gate.patch_cosine_mean = 0.996995 vs min 0.9995']
+XFAIL code/tt_hoptimus/tests/test_e2e_device.py::test_split[accurate-heldout] - target not met (never frozen, threshold unchanged): ['heldout.patch_cosine_mean = 0.997238 vs min 0.9995']
+2 passed, 4 xfailed, 1 warning in 38.61s

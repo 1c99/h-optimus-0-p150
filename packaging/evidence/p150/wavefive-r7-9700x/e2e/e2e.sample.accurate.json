@@ -1,0 +1,28 @@
+{
+ "profile": "accurate",
+ "split": "sample",
+ "n": 1,
+ "batch": 1,
+ "weights": "standin",
+ "simulator": false,
+ "tiles": [
+  "cmu1_t0"
+ ],
+ "metrics": {
+  "cls_cosine": 0.9999626989079445,
+  "patch_cosine_mean": 0.9996042423124202,
+  "batch_vs_single_cls_cosine": 1.0000000000000002
+ },
+ "cls_cosine": [
+  0.9999627
+ ],
+ "patch_cosine_mean": [
+  0.9996042
+ ],
+ "batch_vs_single_cls_cosine": [
+  1.0
+ ],
+ "cls_equals_token_path": true,
+ "verdict": "PASS",
+ "fail": []
+}

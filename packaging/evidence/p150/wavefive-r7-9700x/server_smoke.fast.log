@@ -1,0 +1,1 @@
+PASS http://127.0.0.1:20102 backend=tt profile=fast {"weights": "standin", "cls_cosine": 0.999951016383883}

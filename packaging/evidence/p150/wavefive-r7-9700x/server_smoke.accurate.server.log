@@ -1,0 +1,18 @@
+INFO:     Started server process [260667]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:20102 (Press CTRL+C to quit)
+INFO:     127.0.0.1:52768 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52778 - "GET /info HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52788 - "POST /predict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52790 - "POST /predict HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:52800 - "POST /predict HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:52814 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52826 - "GET /info HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52836 - "POST /predict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52840 - "POST /predict HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:52854 - "POST /predict HTTP/1.1" 400 Bad Request
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [260667]

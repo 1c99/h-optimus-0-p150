@@ -1,0 +1,2 @@
+FAIL backend 'tt' != 'cpu'
+negative wrong-backend rc=1 (must be nonzero)

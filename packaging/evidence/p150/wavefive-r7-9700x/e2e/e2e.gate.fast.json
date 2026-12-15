@@ -1,0 +1,58 @@
+{
+ "profile": "fast",
+ "split": "gate",
+ "n": 8,
+ "batch": 8,
+ "weights": "standin",
+ "simulator": false,
+ "tiles": [
+  "cmu1_t0",
+  "ADI-TCGA-VRQFNAKC.tif",
+  "BACK-TCGA-SSGHMRVY.tif",
+  "DEB-TCGA-ERQIPLTL.tif",
+  "LYM-TCGA-KMWCALIS.tif",
+  "MUC-TCGA-FKGNFRTP.tif",
+  "MUS-TCGA-GCVQMQIW.tif",
+  "NORM-TCGA-NCGWMPSY.tif"
+ ],
+ "metrics": {
+  "cls_cosine": 0.9998116204186083,
+  "patch_cosine_mean": 0.996838034646315,
+  "batch_vs_single_cls_cosine": 1.0
+ },
+ "cls_cosine": [
+  0.999951,
+  0.9999013,
+  0.9998116,
+  0.9998965,
+  0.999953,
+  0.9999147,
+  0.9999622,
+  0.9999396
+ ],
+ "patch_cosine_mean": [
+  0.9995515,
+  0.996838,
+  0.9991387,
+  0.9989604,
+  0.9995907,
+  0.9994591,
+  0.9998014,
+  0.9997542
+ ],
+ "batch_vs_single_cls_cosine": [
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0
+ ],
+ "cls_equals_token_path": true,
+ "verdict": "XFAIL",
+ "fail": [
+  "gate.patch_cosine_mean = 0.996838 vs min 0.9995"
+ ]
+}
