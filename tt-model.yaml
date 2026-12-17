@@ -25,7 +25,7 @@ source:
     - models/common/lightweightmodule.py
   extra_code:
     - root: code
-      paths: [tt_hoptimus]
+      paths: [tt_hoptimus, PYTHON.md, scripts/bench.py, scripts/container_smoke.sh, scripts/export_weights.py]
   ubuntu: "22.04"
   python: "3.12"
 
@@ -80,6 +80,9 @@ card:
   intended_use: >-
     Research on pathology tile representations: embedding tiles for retrieval, clustering, or training linear
     probes and slide-level aggregators. Not for patient care.
+  prerequisites: |
+    - A Hugging Face login (`hf auth login`) on an account that was granted access to the gated `bioptimus/H-optimus-0` weights; without it the server cannot load the model
+    - 4.5 GB of free disk for the weights download (`pytorch_model.bin`)
   quickstart: |
     Send a shipped CC0 sample tile (cut from openslide-testdata CMU-1.svs) to `/predict` on the server port:
 
@@ -94,7 +97,7 @@ card:
     `GET /info` report the server state. `tt_hoptimus.api.HOptimus.embed_slide` tiles a whole slide on the host and
     embeds every tile.
   performance: |
-    Accuracy validation in progress: the p150a outputs are being compared against fp32 reference outputs, using pass criteria fixed before measurement. Results will be published in v0.2.
+    Stand-in weights: these results use the timm weights of the same architecture (`timm/vit_giant_patch14_reg4_dinov2.lvd142m`), because the H-optimus-0 weights are gated. They say nothing about the accuracy of the real H-optimus-0 weights on the p150a. Accuracy check v2 on the WAVEFIVE p150a, scored 2026-12-15: port verdict FAIL; `accurate` 4 PASS, 2 FAIL, 3 NOT-GATED; `fast` 3 PASS, 3 FAIL, 3 NOT-GATED. It measures agreement with the same model in fp32 on a CPU, not clinical accuracy. Every row with its numbers: https://github.com/1c99/h-optimus-0-p150/blob/main/docs/ACCURACY.md
 
     ### Speed on a p150
 

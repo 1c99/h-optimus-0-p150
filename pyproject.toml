@@ -4,11 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tt-hoptimus"
-version = "0.1.0"
+version = "0.2.0"
 description = "H-optimus-0 (bioptimus, ViT-g/14 reg4 pathology tile encoder) on a Tenstorrent Blackhole p150, with an fp32 CPU reference and a host slide pipeline"
 license = { text = "Apache-2.0" }
 requires-python = ">=3.10"
-dependencies = ["torch>=2.4", "timm==1.0.15", "numpy>=1.24.4,<2", "pillow", "safetensors", "huggingface_hub", "tiffslide"]
+# torch < 2.12: timm 1.0.15 calls torch.jit.interface at import, which torch 2.16 no longer has; 2.11 is the newest
+# torch tested.
+dependencies = ["torch>=2.4,<2.12", "timm==1.0.15", "numpy>=1.24.4,<2", "pillow", "safetensors", "huggingface_hub", "tiffslide"]
 
 [project.optional-dependencies]
 server = ["fastapi", "uvicorn", "pydantic>=2"]
@@ -20,7 +22,7 @@ where = ["code"]
 include = ["tt_hoptimus*"]
 
 [tool.setuptools.package-data]
-tt_hoptimus = ["samples/*", "tests/*.json", "tests/goldens/manifest.json"]
+tt_hoptimus = ["_vendor/*.json", "_vendor/tt_med_common/kernels/*.cpp", "samples/*", "tests/*.json", "tests/goldens/manifest.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["code/tt_hoptimus/tests"]
