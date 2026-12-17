@@ -5,8 +5,6 @@ Env: HOPTIMUS_BACKEND (tt | cpu, default tt), HOPTIMUS_PROFILE (fast | accurate)
 
 from __future__ import annotations
 
-import base64
-import binascii
 import contextlib
 import io
 import os
@@ -20,6 +18,7 @@ from PIL import Image, UnidentifiedImageError
 from pydantic import BaseModel, ConfigDict
 
 from tt_hoptimus.reference.arch import HOPTIMUS0
+from tt_hoptimus._vendor.tt_med_common.server import decode_base64
 
 MAX_BYTES = 4 << 20
 STATE: dict = {}
@@ -39,12 +38,7 @@ class PredictRequest(BaseModel):
 
 
 def decode_tile(b64: str) -> np.ndarray:
-    try:
-        raw = base64.b64decode(b64, validate=True)
-    except (binascii.Error, ValueError) as e:
-        raise HTTPException(400, f"image is not valid base64: {e}") from e
-    if len(raw) > MAX_BYTES:
-        raise HTTPException(413, f"image over {MAX_BYTES} bytes")
+    raw = decode_base64(b64, MAX_BYTES)
     try:
         im = Image.open(io.BytesIO(raw))
         if im.format not in ("PNG", "JPEG"):

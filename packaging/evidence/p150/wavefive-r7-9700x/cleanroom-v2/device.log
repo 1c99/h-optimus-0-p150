@@ -1,0 +1,27 @@
+~/.local/share/uv/python/cpython-3.12.12-linux-x86_64-gnu/lib/python3.12/contextlib.py:137: RuntimeWarning: TT_DISPATCH_CORE_TYPE=auto: tt-metal has no Blackhole ETH-dispatch patch (tt_metal/impl/dispatch/topology.cpp), opening the p150 with worker dispatch (11 x 10 grid); set TT_DISPATCH_CORE_TYPE=eth to force ETH
+  return next(self.gen)
+device fast sample: 0.1s
+device fast gate: 0.9s
+device fast heldout: 1.1s
+device accurate sample: 0.1s
+device accurate gate: 1.0s
+device accurate heldout: 1.2s
+h-optimus-0-p150: v2 verdict FAIL {'PASS': 7, 'FAIL': 5, 'INCONCLUSIVE': 0, 'NO-DATA': 0, 'NOT-GATED': 6}
+  FAIL         fast:sample.cls_cosine: d_device 4.89841e-05 > 1.5 * 1.95784e-05 + 1e-05
+  FAIL         fast:sample.patch_cosine_mean: d_device 0.000448518 > 1.5 * 0.000248166 + 1e-05
+  NOT-GATED    fast:sample.batch_vs_single_cls_cosine: not a comparison with ref_fp32
+  PASS         fast:gate.cls_cosine: d_device 0.000188379 <= 1.5 * 0.00013896 + 1e-05
+  PASS         fast:gate.patch_cosine_mean: d_device 0.00316195 <= 1.5 * 0.00417887 + 1e-05
+  NOT-GATED    fast:gate.batch_vs_single_cls_cosine: not a comparison with ref_fp32
+  FAIL         fast:heldout.cls_cosine: d_device 0.000409461 > 1.5 * 0.000145958 + 1e-05
+  PASS         fast:heldout.patch_cosine_mean: d_device 0.00272346 <= 1.5 * 0.00356176 + 1e-05
+  NOT-GATED    fast:heldout.batch_vs_single_cls_cosine: not a comparison with ref_fp32
+  PASS         accurate:sample.cls_cosine: d_device 3.73011e-05 <= 1.5 * 1.95784e-05 + 1e-05
+  FAIL         accurate:sample.patch_cosine_mean: d_device 0.000395756 > 1.5 * 0.000248166 + 1e-05
+  NOT-GATED    accurate:sample.batch_vs_single_cls_cosine: not a comparison with ref_fp32
+  PASS         accurate:gate.cls_cosine: d_device 0.000184802 <= 1.5 * 0.00013896 + 1e-05
+  PASS         accurate:gate.patch_cosine_mean: d_device 0.00300506 <= 1.5 * 0.00417887 + 1e-05
+  NOT-GATED    accurate:gate.batch_vs_single_cls_cosine: not a comparison with ref_fp32
+  FAIL         accurate:heldout.cls_cosine: d_device 0.000379461 > 1.5 * 0.000145958 + 1e-05
+  PASS         accurate:heldout.patch_cosine_mean: d_device 0.00276224 <= 1.5 * 0.00356176 + 1e-05
+  NOT-GATED    accurate:heldout.batch_vs_single_cls_cosine: not a comparison with ref_fp32

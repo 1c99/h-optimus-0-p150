@@ -1,8 +1,10 @@
 **Research use only. Not a medical device. Not for diagnosis or treatment.**
 
+**Every device number here uses stand-in weights (`timm/vit_giant_patch14_reg4_dinov2.lvd142m`, same architecture). The real H-optimus-0 weights have not run on the p150a.**
+
 # H-optimus-0 on Tenstorrent p150a
 
-Bioptimus' H-optimus-0 pathology tile encoder running on one Tenstorrent Blackhole p150a, with an fp32 CPU reference backend, a whole-slide tiling pipeline and an HTTP server.
+The architecture of Bioptimus' H-optimus-0 pathology tile encoder (ViT-g/14) on one Tenstorrent Blackhole p150a, tested with stand-in weights, with an fp32 CPU reference backend, a whole-slide tiling pipeline and an HTTP server.
 
 [![Licence: Apache-2.0](https://img.shields.io/badge/licence-Apache--2.0-blue)](LICENSE)
 [![CI](https://github.com/1c99/h-optimus-0-p150/actions/workflows/ci.yml/badge.svg)](https://github.com/1c99/h-optimus-0-p150/actions/workflows/ci.yml)
@@ -28,7 +30,7 @@ Bioptimus' H-optimus-0 pathology tile encoder running on one Tenstorrent Blackho
 
 Source: [`speed_table.accurate.json`](packaging/evidence/p150/wavefive-r7-9700x/speed_table.accurate.json), [`speed_table.fast.json`](packaging/evidence/p150/wavefive-r7-9700x/speed_table.fast.json) in [`packaging/evidence/p150/wavefive-r7-9700x/`](https://github.com/1c99/h-optimus-0-p150/tree/main/packaging/evidence/p150/wavefive-r7-9700x/).
 
-Measured on one p150a in the WAVEFIVE test PC (AMD Ryzen 7 9700X, 64 GB DDR5, PCIe Gen5 x16, Ubuntu 24.04.5, tt-metal v0.81.0-rc1 `18b718f8`), batch 1 unless stated. Status: **Runs on p150a (stand-in weights)**.
+Measured on one p150a in the WAVEFIVE test PC (AMD Ryzen 7 9700X, 64 GB DDR5, PCIe Gen5 x16, Ubuntu 24.04.5, tt-metal v0.81.0-rc1 `18b718f8`), batch 1 unless stated. Status: **Runs on p150a (stand-in weights)** (it runs; accuracy is in [Accuracy](#accuracy)).
 
 Every speed row with its N, p90 and evidence file: [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
 
@@ -62,9 +64,42 @@ HOPTIMUS_BACKEND=tt python -m uvicorn --port 20000 --lifespan on tt_hoptimus.ser
 
 More: [PYTHON.md](PYTHON.md) (Python API), [SERVING.md](SERVING.md) (HTTP server).
 
-## Validation
+## Accuracy
 
-**Accuracy validation in progress: the p150a outputs are being compared against fp32 reference outputs, using pass criteria fixed before measurement. Results will be published in v0.2.**
+**Stand-in weights: these results use the timm weights of the same architecture (`timm/vit_giant_patch14_reg4_dinov2.lvd142m`), because the H-optimus-0 weights are gated. They say nothing about the accuracy of the real H-optimus-0 weights on the p150a.**
+
+This check asks one question: does the p150a give the same answer as the same model on a CPU? It does not measure how often the model is right on real cases (clinical or task accuracy).
+
+Accuracy check v2 compares each p150a output with the fp32 output of the same model on a CPU.
+The p150a computes in lower precision than an fp32 CPU, so its answer differs a little from the fp32 answer. To judge how much difference is normal, the same model also ran in bf16 on the CPU. How far that bf16 CPU answer lands from the fp32 answer (`e_ref`) is the **bf16 envelope**: how much the answer naturally moves at bf16 precision. A row passes when the p150a's distance from the fp32 answer (`d_device`) is at most 1.5 x `e_ref` plus a small floor; together that is the `bound`. The rule, the factor and the floors were fixed before anything was measured ([pre-registration](https://github.com/1c99/tt-med/blob/main/docs/GATES_V2_PREREG.md)). An [addendum](https://github.com/1c99/tt-med/blob/main/docs/GATES_V2_1_ADDENDUM.md) of 2026-12-16 added two rules. It changed no constant and re-scored no result, and it discloses two ports measured before it.
+
+| profile | rows | PASS | FAIL | NO-DATA | NOT-GATED | INCONCLUSIVE |
+| --- | --- | --- | --- | --- | --- | --- |
+| `accurate` | 9 | 4 | 2 | 0 | 3 | 0 |
+| `fast` | 9 | 3 | 3 | 0 | 3 | 0 |
+
+Port verdict: **FAIL** (one failed row makes the port FAIL). Scored on 2026-12-15 on the WAVEFIVE p150a, code at `39defa3`.
+
+Rows that did not pass:
+
+- `accurate`, sample, patch_cosine_mean: device vs fp32 0.999604, d_device 0.0003958 > bound 0.0003822 (e_ref 0.0002482): **FAIL**, outside the bf16 envelope.
+- `accurate`, heldout, cls_cosine: device vs fp32 0.999621, d_device 0.0003795 > bound 0.0002289 (e_ref 0.000146): **FAIL**, outside the bf16 envelope.
+- `fast`, sample, cls_cosine: device vs fp32 0.999951, d_device 4.898e-05 > bound 3.937e-05 (e_ref 1.958e-05): **FAIL**, outside the bf16 envelope (by design: bfloat8_b (bfp8) block weights); `accurate` passes this row.
+- `fast`, sample, patch_cosine_mean: device vs fp32 0.999551, d_device 0.0004485 > bound 0.0003822 (e_ref 0.0002482): **FAIL**, outside the bf16 envelope; `accurate` misses this row too.
+- `fast`, heldout, cls_cosine: device vs fp32 0.999591, d_device 0.0004095 > bound 0.0002289 (e_ref 0.000146): **FAIL**, outside the bf16 envelope; `accurate` misses this row too.
+- 3 `accurate` and 3 `fast` rows: **NOT-GATED**. These rows compare the p150a's batch run with its single-tile run, not with fp32, so they are reported but not judged. Recorded reason: not a comparison with ref_fp32 (`eval/gates_v2.metrics.json`: compares the device's batched CLS embedding with the device's per-tile CLS embedding (batch against single run), not an output with ref_fp32; reported, not a v2 gate). Measured value: batch_vs_single_cls_cosine 1.
+
+`fast` uses bfloat8_b (bfp8) block weights, which are less precise than bf16 by design, so its rows can fall outside the bf16 envelope. Its agreement with fp32 is the `device vs fp32` value.
+
+`accurate` also misses rows. It uses bf16 weights, so bfp8 does not explain these misses; the cause is not established.
+
+The Python class defaults to `fast`, which misses 3 rows of the bf16 envelope. `accurate` misses 2 rows. The card's default profile is `accurate`.
+
+This run used the code at commit `39defa3`. The code changed after the run. On the same card, every device output of both profiles (126 outputs per profile) is bit-identical before (`38b5139`) and after (`dd805a2`) the change, so the result still holds ([`bitcheck/`](packaging/evidence/p150/wavefive-r7-9700x/bitcheck/README.md)).
+
+The speed numbers above come from separate runs, not from this check. Commit hashes on this page (for example `39defa3`) are from the development history, which is not public, so they cannot be looked up in this repository. `results.json` records the commit of the run, and `build_info.json` records the sha256 of the `code/` folder this release ships.
+
+Every row with its numbers: [docs/ACCURACY.md](docs/ACCURACY.md). Evidence: [`cleanroom-v2/results.json`](packaging/evidence/p150/wavefive-r7-9700x/cleanroom-v2/results.json), [`eval/v2/reference_manifest.v2.json`](eval/v2/reference_manifest.v2.json) (reference manifest).
 
 ## Limitations
 

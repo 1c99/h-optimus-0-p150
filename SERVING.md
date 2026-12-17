@@ -1,8 +1,8 @@
 # Serving H-optimus-0 (bioptimus/H-optimus-0) on Blackhole with tt-model-manager
 
-> **Release v0.1.** The frozen gates, the fp32 reference outputs (`*.reference.json`) and the goldens are not in
-> this release; they ship with the accuracy results in v0.2. Commands below that compare with them (the smoke
-> test's reference check, the device accuracy tests) need those files.
+> **Release v0.2.** The v1 frozen gates, the fp32 reference outputs (`*.reference.json`) and the goldens are not in
+> this release; accuracy check v2 results are in `docs/ACCURACY.md`. Commands below that compare
+> with those files (the smoke test's reference check, the device accuracy tests) need them.
 
 
 This repo is the authoring source of the tt-model container package `1c99/h-optimus-0-p150` (`kind: tt-dit-server`, schema 5.1): `tt-model.yaml` is the manifest, `code/` the port, and `code/tt_hoptimus/server/app.py` the ASGI app uvicorn runs. Weights are a pinned pointer, never baked into the image.
@@ -12,7 +12,7 @@ This repo is the authoring source of the tt-model container package `1c99/h-opti
 | tt-metal | `https://github.com/tenstorrent/tt-metal.git` @ `18b718f8cc9c9f15ecec754e28489d1dc915dd81` (v0.81.0-rc1), unmodified |
 | weights | `bioptimus/H-optimus-0` @ `b145cc1e6c6b30d3251aa8b1f844e6974188a743`, file `pytorch_model.bin` (1.13B parameters), gated: the owner must accept the terms on the Hub before serve can download it |
 | app | `tt_hoptimus.server.app:app` (uvicorn; the ASGI lifespan loads the weights, opens the device and uploads them) |
-| device recipe | `ttnn.open_device(device_id, l1_small_size=32768)`; `TT_DISPATCH_CORE_TYPE=worker` (the default on a card: 11 x 10 grid, the pinned tt-metal has no Blackhole ETH-dispatch patch) or `eth` (`code/tt_hoptimus/tt/device.py`) |
+| device recipe | `ttnn.open_device(device_id, l1_small_size=32768)`; `TT_DISPATCH_CORE_TYPE` `auto` (the default on a card: worker dispatch and an 11 x 10 grid, with a warning, because the pinned tt-metal has no Blackhole ETH-dispatch patch), `worker` or `eth` (`code/tt_hoptimus/tt/device.py`) |
 | hardware | one Blackhole p150 (`hardware: p150`, `mesh_device: P150`, `TT_MESH_SHAPE=1x1`) |
 | backends | `HOPTIMUS_BACKEND=tt` (pinned in the manifest) or `cpu` (the fp32 timm reference, for hosts without a device) |
 | weights source | `HOPTIMUS_WEIGHTS_SOURCE=hoptimus0` (pinned) or `standin` (`timm/vit_giant_patch14_reg4_dinov2.lvd142m`, exported with `code/scripts/export_weights.py standin`) |

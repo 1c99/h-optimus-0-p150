@@ -1,0 +1,7 @@
+fp32 sample: n=1 1.3s tensor_sha256=feea07ee39514d71
+fp32 gate: n=8 8.4s tensor_sha256=7e90b8a2fb79b671
+fp32 heldout: n=16 12.4s tensor_sha256=7ab5cc71db3584dd
+bf16 sample: n=1 2.7s tensor_sha256=d8f2a65226ec1d51
+bf16 gate: n=8 22.3s tensor_sha256=cd2e39c1a70197cc
+bf16 heldout: n=16 45.4s tensor_sha256=d1883a70cd04e7eb
+wrote eval/v2/reference_manifest.v2.json

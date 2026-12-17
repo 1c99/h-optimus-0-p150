@@ -1,10 +1,10 @@
 {
  "schema": "tt-medical-build-info/1",
  "bundle": "h-optimus-0-p150",
- "recorded_at": "2026-12-15T00:52:22Z",
+ "recorded_at": "2026-12-17T05:16:40Z",
  "image": null,
  "image_status": "not built: tt-model package --container needs amd64 Docker; not run",
- "code_sha256": "c388ffa01913cedbda095a2d6e0998f8a4fe1585efc44c114642990a97f60aa5",
+ "code_sha256": "1afe41782680f1811af5d9a8107c7e43ad83534935bcefcdc0d9db0294da41d8",
  "tt_metal": {
   "sha": "18b718f8cc9c9f15ecec754e28489d1dc915dd81",
   "describe": "v0.81.0-rc1",

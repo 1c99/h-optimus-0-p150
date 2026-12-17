@@ -3,7 +3,7 @@
 import torch
 
 from tt_hoptimus.reference.hoptimus import build_model, randomize_, stages
-from tt_hoptimus.tt.weights import TILE, block_tensors, embed_tables, host_block, im2col, swiglu_pairs
+from tt_hoptimus.tt.weights import block_tensors, embed_tables, host_block, im2col
 
 
 def test_folded_layout_reproduces_reference(tiny_arch):
@@ -17,14 +17,3 @@ def test_folded_layout_reproduces_reference(tiny_arch):
     for i in range(tiny_arch.depth):
         x = host_block(block_tensors(sd, i, tiny_arch), x, tiny_arch)
         torch.testing.assert_close(x, s[f"block{i:02d}"], rtol=1e-4, atol=1e-4)
-
-
-def test_swiglu_pairs_layout_gives_silu_gate_times_up():
-    """minimal_matmul(fuse_swiglu=True) reads column tile 2p as gate and 2p+1 as up; emulate that read on the host."""
-    g = torch.Generator().manual_seed(0)
-    x, gate, up = (torch.randn(5, 64, generator=g), torch.randn(64, 96, generator=g), torch.randn(64, 96, generator=g))
-    gate_b, up_b = torch.randn(96, generator=g), torch.randn(96, generator=g)
-    w, b = swiglu_pairs(gate, up), swiglu_pairs(gate_b[None], up_b[None])[0]
-    y = (x @ w + b).reshape(5, -1, 2, TILE)
-    torch.testing.assert_close(torch.nn.functional.silu(y[:, :, 0]) * y[:, :, 1],
-                               (torch.nn.functional.silu(x @ gate + gate_b) * (x @ up + up_b)).reshape(5, -1, TILE))

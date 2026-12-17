@@ -17,4 +17,6 @@
 | `tile_slide.py` | runs the host slide pipeline on one WSI | no |
 | `use_real_weights.py` | the steps to rerun once the gated weights are available | yes |
 
-`source.extra_code` ships `tt_hoptimus` only; these scripts stay in the repository.
+`source.extra_code` ships `bench.py`, `container_smoke.sh` and `export_weights.py` beside `tt_hoptimus`, because
+`SERVING.md`, `PYTHON.md` and the `tt_hoptimus.api` error for unexported stand-in weights name them; the other
+scripts stay in the repository.
