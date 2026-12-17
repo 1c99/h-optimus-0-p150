@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tt-hoptimus"
-version = "0.2.0"
+version = "0.2.1"
 description = "H-optimus-0 (bioptimus, ViT-g/14 reg4 pathology tile encoder) on a Tenstorrent Blackhole p150, with an fp32 CPU reference and a host slide pipeline"
 license = { text = "Apache-2.0" }
 requires-python = ">=3.10"
