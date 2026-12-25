@@ -97,11 +97,11 @@ card:
     `GET /info` report the server state. `tt_hoptimus.api.HOptimus.embed_slide` tiles a whole slide on the host and
     embeds every tile.
   performance: |
-    Stand-in weights: these results use the timm weights of the same architecture (`timm/vit_giant_patch14_reg4_dinov2.lvd142m`), because the H-optimus-0 weights are gated. They say nothing about the accuracy of the real H-optimus-0 weights on the p150a. Accuracy check v2 on the WAVEFIVE p150a, scored 2026-12-15: port verdict FAIL; `accurate` 4 PASS, 2 FAIL, 3 NOT-GATED; `fast` 3 PASS, 3 FAIL, 3 NOT-GATED. It measures agreement with the same model in fp32 on a CPU, not clinical accuracy. Every row with its numbers: https://github.com/1c99/h-optimus-0-p150/blob/main/docs/ACCURACY.md
+    Stand-in weights: these results use the timm weights of the same architecture (`timm/vit_giant_patch14_reg4_dinov2.lvd142m`), because the H-optimus-0 weights are gated. They say nothing about the accuracy of the real H-optimus-0 weights on the p150a. Accuracy check v2 on the test PC's p150a, scored 2026-12-15: port verdict FAIL; `accurate` 4 PASS, 2 FAIL, 3 NOT-GATED; `fast` 3 PASS, 3 FAIL, 3 NOT-GATED. It measures agreement with the same model in fp32 on a CPU, not clinical accuracy. Every row with its numbers: https://github.com/1c99/h-optimus-0-p150/blob/main/docs/ACCURACY.md
 
     ### Speed on a p150
 
-    Measured on one p150a in the WAVEFIVE test PC (AMD Ryzen 7 9700X, 64 GB DDR5, PCIe Gen5 x16, Ubuntu 24.04.5, tt-metal v0.81.0-rc1 `18b718f8`), batch 1 unless stated. Each number is read from the evidence in `packaging/evidence/p150/wavefive-r7-9700x/`; `docs/PERFORMANCE.md` has every speed row and how it was measured.
+    Measured on one p150a in the test PC (AMD Ryzen 7 9700X, 64 GB DDR5, PCIe Gen5 x16, Ubuntu 24.04.5, tt-metal v0.81.0-rc1 `18b718f8`), batch 1 unless stated. Each number is read from the evidence in `packaging/evidence/p150/wavefive-r7-9700x/`; `docs/PERFORMANCE.md` has every speed row and how it was measured.
 
     - Encoder, device trace replay, batch 1 (p50, N=50): 19.1 ms (`fast`), 21.6 ms (`accurate`)
     - Encoder, device trace replay, batch 64 (p50, N=50): 584.2 ms (`fast`), 712.1 ms (`accurate`)
