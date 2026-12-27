@@ -6,6 +6,8 @@ All notable changes to h-optimus-0-p150 are listed here. The format follows
 
 ## [Unreleased]
 
+- docs: NOTICE now carries tt-metal's NOTICE lines and the adapted files' copyright lines (Apache-2.0 section
+  4(d)).
 - Docs wording only: the machine the numbers were measured on is now called "the test PC". No code, number or link changed.
 
 ## [0.2.1] - 2026-12-17
