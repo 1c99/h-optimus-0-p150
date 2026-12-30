@@ -39,7 +39,8 @@ accurate.
 | Python `HOptimus.embed_tiles(tiles)`, eager: normalise + im2col + H2D + encoder + CLS readback | eager | 64 | 615.2 / 618.2 | 104.0 | 733.9 / 738.6 | 87.2 | 50 |
 | Served `POST /predict`, HTTP client wall (base64 PNG tile in JSON, CLS out) | served, eager | 1 | 22.8 / 23.3 | 43.8 | 25.3 / 25.7 | 39.6 | 50 |
 
-Batch 128 (fast, 20 calls, `b128.fast.json`) adds nothing over batch 64.
+Batch 128 (fast, 20 calls, [`b128.fast.json`](../packaging/evidence/p150/wavefive-r7-9700x/b128.fast.json), recorded
+2026-12-10T14:43:49Z) adds little over batch 64: 112.0 against 110.1 tiles/s on the device trace in the same run.
 
 ## Reading the table
 

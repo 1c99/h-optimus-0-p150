@@ -2,11 +2,11 @@
 
 | item | source | licence | in git |
 |---|---|---|---|
-| This repository's code | written here; parts copied from `ports/rad-dino-p150` (attributed per file) | Apache-2.0 | yes |
-| RAD-DINO TTNN code (copied) | `ports/rad-dino-p150/code/tt_rad_dino/tt/{model,profiles,device,stage_check}.py`, `gates.py` | Apache-2.0 | adapted copies |
+| This repository's code | written here; parts copied from the [rad-dino-p150](https://github.com/1c99/rad-dino-p150) port (attributed per file) | Apache-2.0 | yes |
+| RAD-DINO TTNN code (copied) | `rad-dino-p150` `code/tt_rad_dino/tt/{model,profiles,device,stage_check}.py`, `gates.py` | Apache-2.0 | adapted copies |
 | tt-metal patterns | tt-metal v0.81.0-rc1 `models/experimental/depth_anything_v2/tt/model_def.py` | Apache-2.0 | no (pattern only) |
-| H-optimus-0 weights | `bioptimus/H-optimus-0` @ `b145cc1e6c6b30d3251aa8b1f844e6974188a743`, gated | Apache-2.0, plus gate terms: not reviewed by FDA / EMA / MHRA, as-is, user responsible for regulatory compliance (`refs/upstream/hf_README_b145cc1e.md`) | no |
-| H-optimus-0 model card and upstream README | `refs/upstream/` | Apache-2.0 (`refs/upstream/bioptimus_releases_v0_LICENSE.md`) | yes |
+| H-optimus-0 weights | `bioptimus/H-optimus-0` @ `b145cc1e6c6b30d3251aa8b1f844e6974188a743`, gated | Apache-2.0, plus gate terms: not reviewed by FDA / EMA / MHRA, as-is, user responsible for regulatory compliance (quoted in `NOTICE`) | no |
+| H-optimus-0 model card and upstream README | `bioptimus/H-optimus-0` on Hugging Face, `bioptimus/releases` on GitHub | Apache-2.0 | no |
 | Stand-in weights | `timm/vit_giant_patch14_reg4_dinov2.lvd142m` @ `6994d74074a8f74e220de3f403dc49dd5d8ae704` (Meta DINOv2) | Apache-2.0 | no |
 | timm | 1.0.15 | Apache-2.0 | no (dependency) |
 | Whole-slide image | openslide-testdata `Aperio/CMU-1.svs`, sha256 `00a3d544...eb30` (equals the openslide index) | CC0-1.0 | no (`data/wsi/`) |

@@ -44,7 +44,8 @@ cd h-optimus-0-p150
 pip install -e ".[server]"
 ```
 
-**Run.**
+**Run.** The `cpu` snippet below reads the gated weights from `data/weights/h-optimus-0/pytorch_model.bin`, so get access
+and download the file first ([Model licence and weights](#model-licence-and-weights)).
 
 ```python
 import numpy as np
@@ -117,11 +118,13 @@ Cite H-optimus-0 as Bioptimus gives it: C. Saillard, R. Jenatton, F. Llinares-LÃ
 
 ## Model licence and weights
 
-- **Weights are not in this repository and are never redistributed.** The code downloads
+- **Weights are not in this repository and are never redistributed.** The code uses
   [bioptimus/H-optimus-0](https://huggingface.co/bioptimus/H-optimus-0) at commit
-  `b145cc1e6c6b30d3251aa8b1f844e6974188a743` from Hugging Face when you select it. Every device number in this
-  repository uses the stand-in weights `timm/vit_giant_patch14_reg4_dinov2.lvd142m` (Apache-2.0, same
-  architecture), also downloaded at run time.
+  `b145cc1e6c6b30d3251aa8b1f844e6974188a743`. The `tt` backend downloads it from Hugging Face if it finds no local
+  copy; the `cpu` backend only reads a local file (`data/weights/h-optimus-0/pytorch_model.bin`, or the path in
+  `HOPTIMUS_WEIGHTS`). Every device number in this repository uses the stand-in weights
+  `timm/vit_giant_patch14_reg4_dinov2.lvd142m` (Apache-2.0, same architecture), which you download yourself
+  ([SERVING.md](SERVING.md)).
 - **Upstream terms.** H-optimus-0 is released by Bioptimus under Apache-2.0 and is gated: you must request access
   on the [model page](https://huggingface.co/bioptimus/H-optimus-0) and accept its access conditions, which state
   that the model is provided as-is, has not been reviewed or approved by any regulatory body, and that users are
@@ -133,7 +136,9 @@ Cite H-optimus-0 as Bioptimus gives it: C. Saillard, R. Jenatton, F. Llinares-LÃ
   ```bash
   pip install -U "huggingface_hub[cli]"
   hf auth login          # your own Hugging Face token, from the account that was granted access
-  hf download bioptimus/H-optimus-0 --revision b145cc1e6c6b30d3251aa8b1f844e6974188a743
+  # from the repository root (data/ is git-ignored)
+  hf download bioptimus/H-optimus-0 pytorch_model.bin --revision b145cc1e6c6b30d3251aa8b1f844e6974188a743 \
+    --local-dir data/weights/h-optimus-0
   ```
 
 - **Code licence.** The code in this repository is Apache-2.0 ([LICENSE](LICENSE)); third-party attributions are

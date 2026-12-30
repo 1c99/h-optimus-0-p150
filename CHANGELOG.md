@@ -6,6 +6,34 @@ All notable changes to h-optimus-0-p150 are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-31
+
+### Fixed
+
+- Container package: `tt-model.yaml` pins `torch==2.11.0` (CPU wheel) and checks it in `verify`; `pyproject.toml`
+  already required `torch<2.12`. Checked on 2026-12-31: a clean venv with tt-model's server defaults plus the
+  manifest's packages (`torch` not pinned) got torch 2.16.0+cpu, and
+  `import numpy, torch, PIL, safetensors, huggingface_hub, fastapi, uvicorn,
+  pydantic, timm, tiffslide` failed with `AttributeError: module 'torch.jit' has no attribute 'interface'`; with
+  `torch==2.11.0` it passed. No container image was built.
+- The model card's quickstart downloaded its sample tile from a Hugging Face repository that answers 401. It now uses
+  the file of this tag on GitHub.
+- README, NOTICE and SERVING.md: the `cpu` backend does not download the H-optimus-0 weights (it reads a local file),
+  and no code downloads the stand-in weights. The download commands now put each file where the code reads it.
+- SERVING.md and `code/scripts/README.md` say which commands stop on files this release does not ship (the smoke test
+  among them).
+- `docs/PERFORMANCE.md` cited `b128.fast.json`, which 0.2.0 stopped shipping; the 0.1.0 file is back, unchanged.
+- The model card linked Hugging Face packages that are not published; those links now point to GitHub.
+- CONTRIBUTING.md and SECURITY.md named a `cpu_fp32` backend (it is `cpu`); LICENSES.md listed `refs/upstream/` files
+  that are not in this repository.
+- `docs/ACCURACY.md` lists what the reproduce commands need.
+
+### Changed
+
+- `tt_hoptimus.__version__` now exists and equals the release tag.
+
+### Also in this release (on main, not released before)
+
 - docs: NOTICE now carries tt-metal's NOTICE lines and the adapted files' copyright lines (Apache-2.0 section 4(d)).
 - Docs wording only: the machine the numbers were measured on is now called "the test PC". No code, number or link changed.
 

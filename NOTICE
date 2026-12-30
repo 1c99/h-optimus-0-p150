@@ -26,12 +26,12 @@ Model weights (not included in this repository)
   The access request form on the model page asks for your full name, type of affiliation, current affiliation,
   institutional email and main use case (same date and source).
 
-  The weights are downloaded from that repository at run time with your own Hugging Face token and are not
-  redistributed here.
+  The weights are downloaded from that repository with your own Hugging Face token (at run time by the tt
+  backend if it finds no local copy; the cpu backend reads a file you downloaded) and are not redistributed here.
 
   Stand-in weights: every device number in this repository was measured with
   timm/vit_giant_patch14_reg4_dinov2.lvd142m, commit 6994d74074a8f74e220de3f403dc49dd5d8ae704 (Meta DINOv2, the same
-  architecture), Apache-2.0, downloaded at run time and not redistributed here.
+  architecture), Apache-2.0, downloaded by the user and not redistributed here.
 
 Third-party code used or followed
   tt-metal / TTNN v0.81.0-rc1 (18b718f8cc9c9f15ecec754e28489d1dc915dd81), Tenstorrent, Apache-2.0, unmodified.

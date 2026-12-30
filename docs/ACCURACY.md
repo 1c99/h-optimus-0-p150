@@ -86,7 +86,12 @@ The reference tensors themselves are not shipped; the manifest records the sha25
 
 ## Reproduce
 
-The run needs this port installed in the tt-metal Python environment and a p150a. The CPU settings below are the pre-registered ones; `results.json` records them under `host.env`. The references ran with torch `2.11.0+cpu`.
+The run needs this port installed with the `eval` extra in the tt-metal Python environment, a p150a, the stand-in
+weights in `data/weights/dinov2-g14-reg4/` ([SERVING.md, "Any machine, `cpu` backend"](../SERVING.md#11-any-machine-cpu-backend)), their 224 px export for the device
+(`python code/scripts/export_weights.py standin`) and the NCT-CRC-HE shards (`code/scripts/fetch_samples.sh`). The three
+commands below rewrite the committed `eval/v2/reference_manifest.v2.json` and `cleanroom-v2/results.json`: run them in a
+separate clone, so the recorded result stays as it is. `refs` also needs a committed (clean) tree and stops unless the CPU environment matches
+the pre-registered one. The CPU settings below are the pre-registered ones; `results.json` records them under `host.env`. The references ran with torch `2.11.0+cpu`.
 
 ```bash
 export ATEN_CPU_CAPABILITY=avx2 MKL_CBWR=AVX2,STRICT ONEDNN_MAX_CPU_ISA=AVX2 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8

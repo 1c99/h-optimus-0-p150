@@ -32,7 +32,10 @@ source:
 runtime:
   app: "tt_hoptimus.server.app:app"
   mesh_shape_env: TT_MESH_SHAPE
+  # torch==2.11.0 (CPU wheel) is the test PC's reference environment and tt-metal 18b718f8's own pin. tt-model reads
+  # that pin only from a local tt-metal tree; source.tt_metal here is a git ref, so it is pinned explicitly.
   packages:
+    - "torch==2.11.0"
     - "numpy>=1.24.4,<2"
     - huggingface_hub
     - safetensors
@@ -66,6 +69,7 @@ verify:
   - "import numpy, torch, PIL, safetensors, huggingface_hub, fastapi, uvicorn, pydantic, timm, tiffslide"
   - "from tt_hoptimus.api import HOptimus; assert HOptimus.DEFAULT_REVISION == 'b145cc1e6c6b30d3251aa8b1f844e6974188a743'"
   - "from tt_hoptimus.tt.profiles import PROFILES; assert set(PROFILES) == {'fast', 'accurate'}"
+  - "import torch; assert torch.__version__ == '2.11.0+cpu', torch.__version__"
 
 card:
   attribution: >-
@@ -87,7 +91,7 @@ card:
     Send a shipped CC0 sample tile (cut from openslide-testdata CMU-1.svs) to `/predict` on the server port:
 
     ```bash
-    curl -sLO https://huggingface.co/1c99/h-optimus-0-p150/resolve/main/code/tt_hoptimus/samples/cmu1_t0.png
+    curl -sLO https://raw.githubusercontent.com/1c99/h-optimus-0-p150/v0.2.2/code/tt_hoptimus/samples/cmu1_t0.png
     printf '{"image": "%s"}' "$(base64 < cmu1_t0.png | tr -d '\n')" > req.json
     curl -s localhost:20000/predict -H 'Content-Type: application/json' -d @req.json
     ```
@@ -125,10 +129,10 @@ card:
     - Media: none shipped.
   related: |
     - [1c99/rad-dino-p150](https://huggingface.co/1c99/rad-dino-p150): RAD-DINO chest X-ray image encoder on the p150.
-    - [1c99/medsam-p150](https://huggingface.co/1c99/medsam-p150): MedSAM box-prompted medical image segmentation on the p150.
+    - [1c99/medsam-p150](https://github.com/1c99/medsam-p150): MedSAM box-prompted medical image segmentation on the p150.
     - [1c99/totalsegmentator-p150](https://huggingface.co/1c99/totalsegmentator-p150): TotalSegmentator CT and MR segmentation on the p150.
-    - [1c99/medgemma-4b-p150](https://huggingface.co/1c99/medgemma-4b-p150): MedGemma 4B medical image-text model on the p150.
-    - [1c99/flexray-p150](https://huggingface.co/1c99/flexray-p150): FleXray anatomy segmentation in 2D X-ray radiographs on the p150.
+    - [1c99/medgemma-4b-p150](https://github.com/1c99/medgemma-4b-p150): MedGemma 4B medical image-text model on the p150.
+    - [1c99/flexray-p150](https://github.com/1c99/flexray-p150): FleXray anatomy segmentation in 2D X-ray radiographs on the p150.
   license:
     id: apache-2.0
   pipeline_tag: "image-feature-extraction"

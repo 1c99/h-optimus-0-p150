@@ -1,5 +1,9 @@
 # code/scripts
 
+Release v0.2 does not ship the v1 gates, reference outputs or goldens. Without them `make_sample_refs.py` stops on the
+missing `tests/goldens/manifest.json`. `speed_table.py` prints the rows and then exits 1, because the public
+`tt-model.yaml` has no speed-table block.
+
 | script | purpose | device |
 |---|---|---|
 | `fetch_samples.sh` | downloads the NCT-CRC-HE CRC-VAL-HE-7K parquet shards (CC BY 4.0, sha256-checked) that the e2e gate and held-out cases read | no |

@@ -23,6 +23,9 @@ This repo is the authoring source of the tt-model container package `1c99/h-opti
 
 ```bash
 pip install -e ".[server,test]"
+# the stand-in weights, about 4.5 GB, once (data/ is git-ignored)
+hf download timm/vit_giant_patch14_reg4_dinov2.lvd142m model.safetensors \
+  --revision 6994d74074a8f74e220de3f403dc49dd5d8ae704 --local-dir data/weights/dinov2-g14-reg4
 HOPTIMUS_BACKEND=cpu HOPTIMUS_WEIGHTS_SOURCE=standin \
   python -m uvicorn --host 127.0.0.1 --port 20102 --lifespan on tt_hoptimus.server.app:app &
 S=$!
@@ -30,11 +33,19 @@ python code/tt_hoptimus/server/smoke_test.py --url http://127.0.0.1:20102 --wait
 R=$?; kill -TERM $S; wait $S; echo exit=$R
 ```
 
+**In this release the smoke test does not pass, on any backend.** `samples/cmu1_t0.reference.json` is not shipped, so
+after `/predict` answers 200 `smoke_test.py` stops with `FileNotFoundError` on that file and does not run its two
+bad-request checks; the block above then prints `exit=1`. The same applies to the smoke test in 1.2 and in `container_smoke.sh` (section 2).
+To send one request by hand, use the `curl` lines of the quickstart in `tt-model.yaml` against your port.
+
 ### 1.2 One p150
 
 ```bash
 pip install -e ".[server,test,eval]"       # into a tt-metal python_env at the pin
-export HOPTIMUS_DATA=<dir with weights/standin-224.safetensors and nct/data>
+export HOPTIMUS_DATA=<data dir>            # set it first: the scripts below read and write there
+# It must hold weights/standin-224.safetensors and nct/data. To make them: download the stand-in as in 1.1 with
+# --local-dir $HOPTIMUS_DATA/weights/dinov2-g14-reg4, then run
+#   python code/scripts/export_weights.py standin && bash code/scripts/fetch_samples.sh
 python -m pytest -q -m device code/tt_hoptimus/tests
 HOPTIMUS_BACKEND=tt HOPTIMUS_PROFILE=accurate HOPTIMUS_WEIGHTS_SOURCE=standin \
   python -m uvicorn --host 127.0.0.1 --port 20102 --lifespan on tt_hoptimus.server.app:app &
